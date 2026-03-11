@@ -6,23 +6,21 @@ import {
   TouchableOpacity,
   ScrollView,
 } from "react-native";
+
 import { Ionicons } from "@expo/vector-icons";
 
 export default function ProfileScreen() {
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-      
       {/* Profile Header */}
       <View style={styles.profileHeader}>
         <Image
-          source={{
-            uri: "https://i.pravatar.cc/150?img=12",
-          }}
+          source={require("../../assets/profile.png")}
           style={styles.avatar}
         />
 
         <Text style={styles.name}>Shashi Kumar</Text>
-        <Text style={styles.email}>student@email.com</Text>
+        <Text style={styles.email}>codewithshashi@email.com</Text>
       </View>
 
       {/* Mood Card */}

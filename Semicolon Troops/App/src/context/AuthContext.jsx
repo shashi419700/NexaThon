@@ -5,7 +5,7 @@ import Toast from "react-native-toast-message";
 
 export const AuthContext = createContext();
 
-const BASE_URL = "https://r.allindiadusadhpariwar.org";
+const BASE_URL = "http://10.186.3.63:5000/api";
 const ORIGIN = "http://localhost:3000";
 
 const AuthProvider = ({ children }) => {
@@ -155,39 +155,3 @@ const AuthProvider = ({ children }) => {
 };
 
 export default AuthProvider;
-
-// import AsyncStorage from "@react-native-async-storage/async-storage";
-// import { createContext, useEffect, useState } from "react";
-
-// export const AuthContext = createContext();
-
-// export const AuthProvider = ({ children }) => {
-//   const [userToken, setUserToken] = useState(null);
-
-//   useEffect(() => {
-//     loadToken();
-//   }, []);
-
-//   const loadToken = async () => {
-//     const token = await AsyncStorage.getItem("token");
-//     if (token) {
-//       setUserToken(token);
-//     }
-//   };
-
-//   const login = async (token) => {
-//     await AsyncStorage.setItem("token", token);
-//     setUserToken(token);
-//   };
-
-//   const logout = async () => {
-//     await AsyncStorage.removeItem("token");
-//     setUserToken(null);
-//   };
-
-//   return (
-//     <AuthContext.Provider value={{ userToken, login, logout }}>
-//       {children}
-//     </AuthContext.Provider>
-//   );
-// };

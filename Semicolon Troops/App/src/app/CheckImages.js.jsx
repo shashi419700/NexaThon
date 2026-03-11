@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import {
   Animated,
   Dimensions,
@@ -12,44 +12,51 @@ import {
 
 import axios from "axios";
 import * as Speech from "expo-speech";
+import { LinearGradient } from "expo-linear-gradient";
 import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 
 const { width } = Dimensions.get("window");
 
 export default function VoiceChatScreen() {
-
   const [messages, setMessages] = useState([
     {
       id: "1",
-      text: "Hi Shashi 👋 I'm here to listen. How are you feeling today?",
+      text: "Hello 👋 I am your AI voice assistant.",
       sender: "ai",
     },
   ]);
 
   const [recording, setRecording] = useState(false);
-  const pulseAnim = useRef(new Animated.Value(1)).current;
 
-  const startPulse = () => {
+  const wave1 = useRef(new Animated.Value(1)).current;
+  const wave2 = useRef(new Animated.Value(1)).current;
+  const wave3 = useRef(new Animated.Value(1)).current;
+
+  const animateWave = (anim, delay) => {
     Animated.loop(
       Animated.sequence([
-        Animated.timing(pulseAnim, {
-          toValue: 1.25,
-          duration: 600,
+        Animated.timing(anim, {
+          toValue: 2,
+          duration: 2000,
+          delay,
           useNativeDriver: true,
         }),
-        Animated.timing(pulseAnim, {
+        Animated.timing(anim, {
           toValue: 1,
-          duration: 600,
+          duration: 0,
           useNativeDriver: true,
         }),
       ])
     ).start();
   };
 
-  const stopPulse = () => {
-    pulseAnim.stopAnimation();
-    pulseAnim.setValue(1);
-  };
+  useEffect(() => {
+    if (recording) {
+      animateWave(wave1, 0);
+      animateWave(wave2, 400);
+      animateWave(wave3, 800);
+    }
+  }, [recording]);
 
   const getAIReply = async (text) => {
     try {
@@ -59,7 +66,7 @@ export default function VoiceChatScreen() {
 
       return res.data.reply;
     } catch {
-      return "Sorry, I'm having trouble connecting right now.";
+      return "Server not responding.";
     }
   };
 
@@ -70,7 +77,6 @@ export default function VoiceChatScreen() {
   const handleVoice = async () => {
     if (!recording) {
       setRecording(true);
-      startPulse();
 
       const userText = "I feel stressed today";
 
@@ -95,7 +101,6 @@ export default function VoiceChatScreen() {
       speak(aiReply);
 
       setRecording(false);
-      stopPulse();
     }
   };
 
@@ -109,12 +114,6 @@ export default function VoiceChatScreen() {
           { justifyContent: isUser ? "flex-end" : "flex-start" },
         ]}
       >
-        {!isUser && (
-          <View style={styles.avatar}>
-            <Icon name="robot-outline" size={20} color="#3B82F6" />
-          </View>
-        )}
-
         <View
           style={[
             styles.bubble,
@@ -123,20 +122,13 @@ export default function VoiceChatScreen() {
         >
           <Text style={styles.text}>{item.text}</Text>
         </View>
-
-        {isUser && (
-          <View style={styles.avatar}>
-            <Icon name="account-circle" size={22} color="#2563EB" />
-          </View>
-        )}
       </View>
     );
   };
 
   return (
     <SafeAreaView style={styles.container}>
-
-      <Text style={styles.header}>AI Voice Companion</Text>
+      <Text style={styles.header}>AI Voice Assistant</Text>
 
       <FlatList
         data={messages}
@@ -145,100 +137,111 @@ export default function VoiceChatScreen() {
         contentContainerStyle={{ padding: 20 }}
       />
 
-      <View style={styles.micPanel}>
-
-        <Animated.View style={{ transform: [{ scale: pulseAnim }] }}>
-          <TouchableOpacity
-            style={styles.micButton}
-            onPress={handleVoice}
-          >
-            <Icon
-              name={recording ? "microphone" : "microphone-outline"}
-              size={32}
-              color="white"
+      <View style={styles.voiceArea}>
+        
+        {/* Wave circles */}
+        {recording && (
+          <>
+            <Animated.View
+              style={[
+                styles.wave,
+                { transform: [{ scale: wave1 }], opacity: 0.4 },
+              ]}
             />
-          </TouchableOpacity>
-        </Animated.View>
+            <Animated.View
+              style={[
+                styles.wave,
+                { transform: [{ scale: wave2 }], opacity: 0.3 },
+              ]}
+            />
+            <Animated.View
+              style={[
+                styles.wave,
+                { transform: [{ scale: wave3 }], opacity: 0.2 },
+              ]}
+            />
+          </>
+        )}
+
+        <TouchableOpacity onPress={handleVoice}>
+          <LinearGradient
+            colors={["#4F46E5", "#06B6D4"]}
+            style={styles.micButton}
+          >
+            <Icon name="microphone" size={34} color="white" />
+          </LinearGradient>
+        </TouchableOpacity>
 
         <Text style={styles.micText}>
-          {recording ? "Listening..." : "Tap to speak"}
+          {recording ? "Listening..." : "Tap to talk"}
         </Text>
-
       </View>
-
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-
   container: {
     flex: 1,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#020617",
   },
 
   header: {
-    fontSize: 22,
-    fontWeight: "700",
+    color: "white",
+    fontSize: 24,
     textAlign: "center",
-    marginVertical: 20,
-    color: "#0F172A",
+    marginTop: 20,
+    fontWeight: "700",
   },
 
   row: {
     flexDirection: "row",
-    alignItems: "flex-end",
     marginVertical: 6,
   },
 
-  avatar: {
-    marginHorizontal: 6,
-  },
-
   bubble: {
-    maxWidth: width * 0.72,
+    maxWidth: width * 0.75,
     padding: 14,
     borderRadius: 18,
   },
 
   userBubble: {
-    backgroundColor: "#2563EB",
+    backgroundColor: "#3B82F6",
   },
 
   aiBubble: {
-    backgroundColor: "white",
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
+    backgroundColor: "#1E293B",
   },
 
   text: {
+    color: "#F1F5F9",
     fontSize: 15,
-    color: "#0F172A",
   },
 
-  micPanel: {
+  voiceArea: {
     alignItems: "center",
-    paddingBottom: 30,
-    backgroundColor: "white",
-    borderTopWidth: 1,
-    borderColor: "#E2E8F0",
-    paddingTop: 15,
+    paddingBottom: 40,
+    justifyContent: "center",
   },
 
   micButton: {
-    backgroundColor: "#2563EB",
-    height: 70,
-    width: 70,
-    borderRadius: 35,
+    height: 80,
+    width: 80,
+    borderRadius: 50,
     justifyContent: "center",
     alignItems: "center",
-    elevation: 5,
   },
 
   micText: {
-    marginTop: 10,
-    color: "#64748B",
-    fontSize: 13,
+    marginTop: 12,
+    color: "#94A3B8",
   },
 
+  wave: {
+    position: "absolute",
+    height: 200,
+    width: 200,
+    borderRadius: 100,
+    backgroundColor: "#3B82F6",
+  },
 });

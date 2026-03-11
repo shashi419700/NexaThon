@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -8,8 +8,30 @@ import {
   SafeAreaView,
 } from "react-native";
 
+import { CameraView, useCameraPermissions } from "expo-camera";
+
 export default function VideoCallScreen({ route, navigation }) {
   const { counselor } = route.params;
+
+  const [permission, requestPermission] = useCameraPermissions();
+  const [facing, setFacing] = useState("front");
+
+  if (!permission) {
+    return <View />;
+  }
+
+  if (!permission.granted) {
+    requestPermission();
+    return (
+      <View style={styles.permission}>
+        <Text style={{ color: "white" }}>Camera permission required</Text>
+      </View>
+    );
+  }
+
+  function toggleCamera() {
+    setFacing((current) => (current === "front" ? "back" : "front"));
+  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -20,16 +42,17 @@ export default function VideoCallScreen({ route, navigation }) {
         style={styles.remoteVideo}
       />
 
-      {/* Name */}
+      {/* Info */}
       <View style={styles.info}>
         <Text style={styles.name}>{counselor.name}</Text>
         <Text style={styles.calling}>Video Call Connected</Text>
       </View>
 
       {/* Self Camera */}
-      <View style={styles.selfCamera}>
-        <Text style={{ color: "white" }}>You</Text>
-      </View>
+      <CameraView
+        style={styles.selfCamera}
+        facing={facing}
+      />
 
       {/* Controls */}
       <View style={styles.controls}>
@@ -38,11 +61,17 @@ export default function VideoCallScreen({ route, navigation }) {
           <Text style={styles.btnText}>🔇</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.endBtn} onPress={() => navigation.goBack()}>
+        <TouchableOpacity
+          style={styles.endBtn}
+          onPress={() => navigation.goBack()}
+        >
           <Text style={styles.btnText}>📞</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.btn}>
+        <TouchableOpacity
+          style={styles.btn}
+          onPress={toggleCamera}
+        >
           <Text style={styles.btnText}>📷</Text>
         </TouchableOpacity>
 
@@ -86,10 +115,8 @@ const styles = StyleSheet.create({
     right: 20,
     width: 120,
     height: 160,
-    backgroundColor: "#333",
     borderRadius: 10,
-    justifyContent: "center",
-    alignItems: "center",
+    overflow: "hidden",
   },
 
   controls: {
@@ -115,5 +142,12 @@ const styles = StyleSheet.create({
   btnText: {
     fontSize: 20,
     color: "white",
+  },
+
+  permission: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "black",
   },
 });
