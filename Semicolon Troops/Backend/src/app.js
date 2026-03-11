@@ -3,12 +3,10 @@ import cors from "cors";
 import { config } from "dotenv";
 import express from "express";
 import emotionRoutes from "./router/emotionRoutes.js";
-
-import chatRoutes from "./router/chatRoutes.js";
+import aiRoutes from "./router/aiRoute.js";
 
 import { dbConnection } from "./database/db.Connection.js";
 import authRoutes from "./router/authRoutes.js";
-import  chatWithAI  from "./router/aiRoute.js";
 const app = express();
 config({ path: "./config.env" });
 
@@ -25,8 +23,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use("/api", emotionRoutes);
 app.use("/api/auth", authRoutes);
-app.use("/api/ai", chatWithAI);
-app.use("/api/chat", chatRoutes);
+app.use("/api/ai", aiRoutes);
 
 
 dbConnection();

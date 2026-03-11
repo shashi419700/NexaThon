@@ -1,22 +1,35 @@
-import studentSupportAI from "../services/aiService.js";
+import axios from "axios";
 
-export const chatWithAI = async (req, res) => {
+export const generateAIResponse = async (req, res) => {
   try {
+    const { prompt } = req.body;
 
-    const { message } = req.body;
-
-    if (!message) {
+    if (!prompt) {
       return res.status(400).json({
-        error: "Message is required"
+        success: false,
+        message: "Prompt is required",
       });
     }
 
-    const reply = await studentSupportAI(message);
+    const response = await axios.post(
+      "http://localhost:11434/api/generate",
+      {
+        model: "tinyllama",
+        prompt: prompt,
+        stream: false,
+      }
+    );
 
-    res.json({ reply });
-
+    res.json({
+      success: true,
+      response: response.data.response,
+    });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Server error" });
+    console.error("AI Error:", error.message);
+
+    res.status(500).json({
+      success: false,
+      message: "AI generation failed",
+    });
   }
 };

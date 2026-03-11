@@ -27,6 +27,7 @@ export default function LoginScreen() {
 
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
+
   const navigation = useNavigation();
 
   const validate = () => {
@@ -47,7 +48,6 @@ export default function LoginScreen() {
     }
 
     setErrors(newErrors);
-
     return Object.keys(newErrors).length === 0;
   };
 
@@ -63,11 +63,9 @@ export default function LoginScreen() {
 
       setLoading(false);
 
-      // Login success
       navigation.replace("Tabs");
     } catch (error) {
       setLoading(false);
-      console.log(error)
 
       if (error.response) {
         alert(error.response.data.message);
@@ -76,6 +74,7 @@ export default function LoginScreen() {
       }
     }
   };
+
   return (
     <SafeAreaView style={styles.container}>
       <KeyboardAvoidingView
@@ -90,14 +89,16 @@ export default function LoginScreen() {
           <View style={styles.card}>
             {/* LOGO */}
             <View style={styles.logoContainer}>
-              <Text style={styles.logo}></Text>
               <Text style={styles.brand}>🧠 MindCare</Text>
             </View>
 
             {/* TITLE */}
             <View style={styles.titleContainer}>
               <Text style={styles.title}>Welcome Back</Text>
-              <Text style={styles.subtitle}>Sign in to your account</Text>
+
+              <Text style={styles.subtitle}>
+                Take a breath. You're safe here.
+              </Text>
             </View>
 
             {/* EMAIL */}
@@ -160,6 +161,11 @@ export default function LoginScreen() {
                 <Text style={styles.signupLink}> Create one</Text>
               </TouchableOpacity>
             </View>
+
+            {/* MOTIVATION */}
+            <Text style={styles.motivation}>
+              Your mental health matters ❤️
+            </Text>
           </View>
 
           {/* IMAGE SECTION */}
@@ -171,12 +177,12 @@ export default function LoginScreen() {
             />
 
             <Text style={styles.imageTitle}>
-              Connect with language partners worldwide
+              Your safe space for mental wellness
             </Text>
 
             <Text style={styles.imageSubtitle}>
-              Practice conversations, make friends, and improve your language
-              skills
+              Track your mood, talk with AI support, and improve your mental
+              well-being every day.
             </Text>
           </View>
         </ScrollView>
@@ -201,28 +207,21 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     borderRadius: 20,
     padding: 24,
-    elevation: 6,
+    elevation: 8,
     width: "100%",
     maxWidth: 420,
     alignSelf: "center",
   },
 
   logoContainer: {
-    flexDirection: "row",
     alignItems: "center",
     marginBottom: 20,
-    justifyContent: "center",
-  },
-
-  logo: {
-    fontSize: 30,
-    marginRight: 8,
   },
 
   brand: {
-    fontSize: 26,
+    fontSize: 28,
     fontWeight: "bold",
-    color: "#0b3d91",
+    color: "#22c55e",
   },
 
   titleContainer: {
@@ -237,7 +236,7 @@ const styles = StyleSheet.create({
 
   subtitle: {
     fontSize: 14,
-    color: "#555",
+    color: "#64748b",
     marginTop: 4,
   },
 
@@ -248,12 +247,12 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     marginBottom: 6,
-    color: "#444",
+    color: "#334155",
   },
 
   input: {
     borderWidth: 1,
-    borderColor: "#ddd",
+    borderColor: "#e2e8f0",
     borderRadius: 10,
     padding: 14,
     fontSize: 15,
@@ -264,11 +263,12 @@ const styles = StyleSheet.create({
   },
 
   button: {
-    backgroundColor: "#0b3d91",
+    backgroundColor: "#22c55e",
     padding: 15,
-    borderRadius: 10,
+    borderRadius: 12,
     alignItems: "center",
     marginTop: 10,
+    elevation: 4,
   },
 
   buttonText: {
@@ -298,14 +298,21 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
 
+  motivation: {
+    textAlign: "center",
+    marginTop: 15,
+    color: "#94a3b8",
+    fontSize: 13,
+  },
+
   imageSection: {
     marginTop: 30,
     alignItems: "center",
   },
 
   image: {
-    width: width * 0.6,
-    height: width * 0.6,
+    width: width * 0.55,
+    height: width * 0.55,
   },
 
   imageTitle: {
