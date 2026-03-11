@@ -11,13 +11,10 @@ import { Ionicons } from "@expo/vector-icons";
 export default function ProfileScreen() {
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-      
       {/* Profile Header */}
       <View style={styles.profileHeader}>
         <Image
-          source={{
-            uri: "https://i.pravatar.cc/150?img=12",
-          }}
+          source={require("../../assets/shashi.jpg")}
           style={styles.avatar}
         />
 
