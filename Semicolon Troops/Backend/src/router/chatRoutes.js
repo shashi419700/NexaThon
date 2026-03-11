@@ -1,9 +1,8 @@
 import express from "express";
-import { sendMessage, getMessages } from "../controllers/chatController.js";
+import { chatWithAI } from "../controllers/chatController.js";
 
 const router = express.Router();
 
-router.post("/send", sendMessage);
-router.get("/messages", getMessages);
+router.post("/chat", chatWithAI);
 
 export default router;

@@ -1,50 +1,45 @@
-import React, { useState, useRef } from "react";
+import React, { useRef, useState } from "react";
 import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  FlatList,
   Animated,
-  SafeAreaView,
   Dimensions,
+  FlatList,
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
-import { Audio } from "expo-av";
+
+import axios from "axios";
+import * as Speech from "expo-speech";
 import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 
 const { width } = Dimensions.get("window");
 
 export default function VoiceChatScreen() {
+
   const [messages, setMessages] = useState([
     {
       id: "1",
-      text: "Hello 👋 I am your AI voice assistant.",
+      text: "Hi Shashi 👋 I'm here to listen. How are you feeling today?",
       sender: "ai",
     },
   ]);
 
   const [recording, setRecording] = useState(false);
-
   const pulseAnim = useRef(new Animated.Value(1)).current;
-
-  const dummyReplies = [
-    "I understand how you feel.",
-    "Take a deep breath and relax.",
-    "You are doing great today.",
-    "Everything will be okay.",
-  ];
 
   const startPulse = () => {
     Animated.loop(
       Animated.sequence([
         Animated.timing(pulseAnim, {
-          toValue: 1.3,
-          duration: 700,
+          toValue: 1.25,
+          duration: 600,
           useNativeDriver: true,
         }),
         Animated.timing(pulseAnim, {
           toValue: 1,
-          duration: 700,
+          duration: 600,
           useNativeDriver: true,
         }),
       ])
@@ -56,11 +51,20 @@ export default function VoiceChatScreen() {
     pulseAnim.setValue(1);
   };
 
-  const playDummyVoice = async () => {
-    const { sound } = await Audio.Sound.createAsync(
-      require("../../assets/dummy-ai.mp3") // add any mp3 file
-    );
-    await sound.playAsync();
+  const getAIReply = async (text) => {
+    try {
+      const res = await axios.post("http://10.186.3.63:5000/api/chat", {
+        message: text,
+      });
+
+      return res.data.reply;
+    } catch {
+      return "Sorry, I'm having trouble connecting right now.";
+    }
+  };
+
+  const speak = (text) => {
+    Speech.speak(text);
   };
 
   const handleVoice = async () => {
@@ -68,31 +72,30 @@ export default function VoiceChatScreen() {
       setRecording(true);
       startPulse();
 
+      const userText = "I feel stressed today";
+
       const userMessage = {
         id: Date.now().toString(),
-        text: "🎤 User speaking...",
+        text: userText,
         sender: "user",
       };
 
       setMessages((prev) => [...prev, userMessage]);
 
-      setTimeout(async () => {
-        const reply =  
-          dummyReplies[Math.floor(Math.random() * dummyReplies.length)];
+      const aiReply = await getAIReply(userText);
 
-        const aiMessage = {
-          id: Date.now().toString(),
-          text: reply,
-          sender: "ai",
-        };
+      const aiMessage = {
+        id: Date.now().toString(),
+        text: aiReply,
+        sender: "ai",
+      };
 
-        setMessages((prev) => [...prev, aiMessage]);
+      setMessages((prev) => [...prev, aiMessage]);
 
-        await playDummyVoice();
+      speak(aiReply);
 
-        setRecording(false);
-        stopPulse();
-      }, 2500);
+      setRecording(false);
+      stopPulse();
     }
   };
 
@@ -106,6 +109,12 @@ export default function VoiceChatScreen() {
           { justifyContent: isUser ? "flex-end" : "flex-start" },
         ]}
       >
+        {!isUser && (
+          <View style={styles.avatar}>
+            <Icon name="robot-outline" size={20} color="#3B82F6" />
+          </View>
+        )}
+
         <View
           style={[
             styles.bubble,
@@ -114,13 +123,20 @@ export default function VoiceChatScreen() {
         >
           <Text style={styles.text}>{item.text}</Text>
         </View>
+
+        {isUser && (
+          <View style={styles.avatar}>
+            <Icon name="account-circle" size={22} color="#2563EB" />
+          </View>
+        )}
       </View>
     );
   };
 
   return (
     <SafeAreaView style={styles.container}>
-      <Text style={styles.header}>Voice AI Assistant</Text>
+
+      <Text style={styles.header}>AI Voice Companion</Text>
 
       <FlatList
         data={messages}
@@ -129,7 +145,8 @@ export default function VoiceChatScreen() {
         contentContainerStyle={{ padding: 20 }}
       />
 
-      <View style={styles.micContainer}>
+      <View style={styles.micPanel}>
+
         <Animated.View style={{ transform: [{ scale: pulseAnim }] }}>
           <TouchableOpacity
             style={styles.micButton}
@@ -146,34 +163,42 @@ export default function VoiceChatScreen() {
         <Text style={styles.micText}>
           {recording ? "Listening..." : "Tap to speak"}
         </Text>
+
       </View>
+
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+
   container: {
     flex: 1,
-    backgroundColor: "#020617",
+    backgroundColor: "#F1F5F9",
   },
 
   header: {
-    color: "white",
     fontSize: 22,
-    textAlign: "center",
-    marginTop: 20,
     fontWeight: "700",
+    textAlign: "center",
+    marginVertical: 20,
+    color: "#0F172A",
   },
 
   row: {
     flexDirection: "row",
+    alignItems: "flex-end",
     marginVertical: 6,
   },
 
+  avatar: {
+    marginHorizontal: 6,
+  },
+
   bubble: {
-    maxWidth: width * 0.75,
-    padding: 12,
-    borderRadius: 16,
+    maxWidth: width * 0.72,
+    padding: 14,
+    borderRadius: 18,
   },
 
   userBubble: {
@@ -181,31 +206,39 @@ const styles = StyleSheet.create({
   },
 
   aiBubble: {
-    backgroundColor: "#1E293B",
+    backgroundColor: "white",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
   },
 
   text: {
-    color: "#F1F5F9",
     fontSize: 15,
+    color: "#0F172A",
   },
 
-  micContainer: {
+  micPanel: {
     alignItems: "center",
     paddingBottom: 30,
+    backgroundColor: "white",
+    borderTopWidth: 1,
+    borderColor: "#E2E8F0",
+    paddingTop: 15,
   },
 
   micButton: {
-    backgroundColor: "#3B82F6",
+    backgroundColor: "#2563EB",
     height: 70,
     width: 70,
     borderRadius: 35,
     justifyContent: "center",
     alignItems: "center",
-    elevation: 6,
+    elevation: 5,
   },
 
   micText: {
     marginTop: 10,
-    color: "#94A3B8",
+    color: "#64748B",
+    fontSize: 13,
   },
+
 });

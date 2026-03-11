@@ -4,7 +4,7 @@ import { config } from "dotenv";
 import express from "express";
 import emotionRoutes from "./router/emotionRoutes.js";
 import aiRoutes from "./router/aiRoute.js";
-
+import chatRoutes from "./router/chatRoutes.js"
 import { dbConnection } from "./database/db.Connection.js";
 import authRoutes from "./router/authRoutes.js";
 const app = express();
@@ -24,6 +24,8 @@ app.use(express.urlencoded({ extended: true }));
 app.use("/api", emotionRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/ai", aiRoutes);
+app.use("/api", chatRoutes);
+
 
 
 dbConnection();
