@@ -69,8 +69,8 @@ export default function ChatContainer() {
         <Card icon="robot" title="AI Chat" scale={scale1} screen="AIChat" />
 
         <Card
-          icon="image-search"
-          title="Check Images"
+          icon="microphone"
+          title="Voice Chat"
           scale={scale2}
           screen="CheckImages"
         />
